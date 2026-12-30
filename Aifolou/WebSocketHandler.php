@@ -31,11 +31,20 @@ class WebSocketHandler implements MessageComponentInterface {
             $existingConn->send(json_encode($msg));
         }
 
+
+        $enemies = [];
+
+        foreach ($this->gameHandler->enemies as $enemy) {
+            $enemies[] = $enemy->getEnemyObject();
+        }
+
         // Enviando estado atual do jogo para o novo player
         $msg = [
             'type' => 'populate',
             'players' => $this->gameHandler->players,
+            'enemies' => $enemies,
         ];
+
         $conn->send(json_encode($msg));
 
         // Por fim, colocando o novo player na lista de players

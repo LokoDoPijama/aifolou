@@ -3,11 +3,14 @@ namespace Aifolou;
 
 class GameHandler {
     public array $players = [];
+    public array $enemies = [];
     public static $field = [35, 28]; // [x, y]
     private WebSocketHandler $webSocketHandler;
 
     public function __construct(WebSocketHandler $webSocketHandler) {
         $this->webSocketHandler = $webSocketHandler;
+        $this->initiateGame();
+
     }
 
     public function processMessage($playerId, $msg) {
@@ -108,6 +111,12 @@ class GameHandler {
 
     }
 
+    private function initiateGame() {
+        // Initiate enemies
+        $this->enemies[] = new Enemy($this, null, 'basic', 'evil aifolou', [5,5]);
+
+    }
+
     private function movePlayer($playerId, $direction) : bool {
 
         if ($this->isPlayerMoveValid($this->players[$playerId], $direction)) {
@@ -156,14 +165,15 @@ class GameHandler {
         if (!$valid) return false;
 
 
-        // Checkando se há outro player na nova posição
+        // Checkando se há outra entidade na nova posição
 
         $directionArray = $this->translateDirectionStringToArray($direction);
         $newPosition = [
             $player->position[0] + $directionArray[0],
             $player->position[1] + $directionArray[1]
         ];
-
+        
+        // Players
         foreach ($this->players as $otherPlayer) {
             if ($otherPlayer->id == $player->id) {
                 continue;
@@ -171,6 +181,14 @@ class GameHandler {
 
             if ($otherPlayer->position[0] == $newPosition[0] &&
                 $otherPlayer->position[1] == $newPosition[1]) {
+                $valid = false;
+            }
+        }
+
+        // Inimigos
+        foreach ($this->enemies as $enemy) {
+            if ($enemy->position[0] == $newPosition[0] &&
+                $enemy->position[1] == $newPosition[1]) {
                 $valid = false;
             }
         }

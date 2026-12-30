@@ -1,3 +1,6 @@
+// Flags
+const DEV_MODE = true;
+const VERBOSE = true;
 
 // Game logic
 
@@ -9,6 +12,7 @@ let localPlayer;
 let playerElement;
 
 let players = [];
+let enemies = [];
 
 let field = {
     "width": Math.floor(parseInt($('body').css("width")) / 128),
@@ -21,26 +25,26 @@ let toBeValidated = []; // Movimentos a serem validados pelo servidor
 {
     /* Balela */
 
-    let inimigo = {
-        "tipo": "inimigo",
-        "vida": 50,
-        "ataque": 5,
-        "defesa": 2,
-        "posicao": null
-    };
+    // let inimigo = {
+    //     "tipo": "inimigo",
+    //     "vida": 50,
+    //     "ataque": 5,
+    //     "defesa": 2,
+    //     "posicao": null
+    // };
 
-    let imgInimigo = document.createElement('img');
+    // let imgInimigo = document.createElement('img');
 
-    imgInimigo.src = "images/aifolou.jpg";
-    imgInimigo.width = 128;
-    imgInimigo.height = 128;
-    imgInimigo.style.position = "absolute";
-    inimigo.posicao = [Math.round(Math.random() * field.width), Math.round(Math.random() * field.height)];
-    imgInimigo.style.top = inimigo.posicao[1] * 128 + "px";
-    imgInimigo.style.left = inimigo.posicao[0] * 128 + "px";
-    imgInimigo.style.animation = "jiggle 700ms infinite";
+    // imgInimigo.src = "images/aifolou.jpg";
+    // imgInimigo.width = 128;
+    // imgInimigo.height = 128;
+    // imgInimigo.style.position = "absolute";
+    // inimigo.posicao = [Math.round(Math.random() * field.width), Math.round(Math.random() * field.height)];
+    // imgInimigo.style.top = inimigo.posicao[1] * 128 + "px";
+    // imgInimigo.style.left = inimigo.posicao[0] * 128 + "px";
+    // imgInimigo.style.animation = "jiggle 700ms infinite";
 
-    document.body.appendChild(imgInimigo);
+    // document.body.appendChild(imgInimigo);
 
     /* Fim Balela */
 }
@@ -82,6 +86,13 @@ function verifyValidMovement(direction) {
 
         if (p.position[0] == newPosition[0] &&
             p.position[1] == newPosition[1]) {
+                collisionValid = false;
+        }
+    });
+
+    enemies.forEach(e => {
+        if (e.position[0] == newPosition[0] &&
+            e.position[1] == newPosition[1]) {
                 collisionValid = false;
         }
     });
@@ -317,7 +328,7 @@ function startGame() {
 
     $('#nameWrapper').hide();
     $('#nameWrapperMobile').hide();
-    $('#playersWrapper').show();
+    $('#entitiesWrapper').show();
     $('#chat').show();
 
     if (isMobile()) {
@@ -330,7 +341,7 @@ function startGame() {
 function createPlayerElement(player) {
     let playerElement = $(`<div id="player${player.id}" class="player" style="top: ${player.position[1] * 128}px; left: ${player.position[0] * 128}px"></div>`);
     let imgElement = $(`<img class="player-img" src="${player.playerImage ?? 'images/aifolou.jpg'}">`);
-    let spanElement = $(`<span class="d-block text-center position-relative" style="font-size: 1.15rem; font-weight: bold"></span>`);
+    let spanElement = $(`<span class="d-block text-center position-relative" style="font-size: 1.15rem; font-weight: bold; z-index: 999"></span>`);
 
     spanElement.html(`HP: <span class="player-health">${player.health}</span>`);
     
@@ -338,6 +349,22 @@ function createPlayerElement(player) {
     playerElement.append(spanElement);
 
     return playerElement;
+}
+
+function createEnemyElement(enemy) {
+    let enemyElement = $(`<div id="enemy${enemy.id}" class="enemy" style="top: ${enemy.position[1] * 128}px; left: ${enemy.position[0] * 128}px;"></div>`);
+    let imgElement = $(`<img class="enemy-img" src="${enemy.image ?? 'images/evil_aifolou.jpg'}" style="animation: jiggle 700ms infinite">`);
+    let nameSpanElement = $(`<span class="d-block text-center text-danger" style="font-size: 1.15rem; line-height: 1.4rem; font-weight: bold; z-index: 999"></span>`);
+    let healthSpanElement = $(`<span class="d-block text-center position-relative" style="font-size: 1.15rem; font-weight: bold; z-index: 999"></span>`);
+
+    nameSpanElement.html(`<span class="enemy-name">${enemy.name}</span>`);
+    healthSpanElement.html(`HP: <span class="enemy-health">${enemy.health}</span>`);
+    
+    enemyElement.append(imgElement);
+    enemyElement.append(nameSpanElement);
+    enemyElement.append(healthSpanElement);
+    
+    return enemyElement;
 }
 
 $('#btnName, #btnNameMobile').on('click', function() {
@@ -408,15 +435,14 @@ window.onbeforeunload = function () {
 
 // Websocket
 
-// const ws = new WebSocket('wss://aifolou.onrender.com/'); // For production
+const ws = new WebSocket(DEV_MODE ? 'ws://192.168.5.132:8080' : 'wss://aifolou.onrender.com/');
 // const ws = new WebSocket('ws://localhost:8080'); // For regular local network run
-const ws = new WebSocket('ws://192.168.5.131:8080'); // For no Docker local network run
 
 ws.onopen = function(e) {
     console.log("Connection established!");
 };
 
-// ws.addEventListener('message', e => console.log(e.data)); DEBUG
+if (VERBOSE) ws.addEventListener('message', e => console.log(e.data));
 
 ws.addEventListener('message', e => {
     let msg = JSON.parse(e.data);
@@ -481,7 +507,7 @@ ws.addEventListener('message', e => {
             };
 
             players.push(newPlayer);
-            $('#playersWrapper').append(createPlayerElement(newPlayer));
+            $('#entitiesWrapper').append(createPlayerElement(newPlayer));
 
             // Se for o primeiro player (você mesmo)
             if (players.length == 1) { 
@@ -523,10 +549,18 @@ ws.addEventListener('message', e => {
 
         }
     } else if (msg.type == 'populate') {
+        // Populating with players
         for (let key in msg.players) {
             let playerToAdd = msg.players[key];
             players.push(playerToAdd);
-            $('#playersWrapper').append(createPlayerElement(playerToAdd));
+            $('#entitiesWrapper').append(createPlayerElement(playerToAdd));
+        }
+
+        // Populating with enemies
+        for (let key in msg.enemies) {
+            let enemyToAdd = msg.enemies[key];
+            enemies.push(enemyToAdd);
+            $('#entitiesWrapper').append(createEnemyElement(enemyToAdd));
         }
     }
 });

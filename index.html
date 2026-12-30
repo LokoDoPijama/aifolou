@@ -56,17 +56,17 @@
             width: 100%;
         }
 
-        #playersWrapper {
+        #entitiesWrapper {
             position: relative;
         }
 
-        .player {
+        .player, .enemy {
             position: absolute;
             display: flex;
             flex-direction: column;
         }
 
-        .player-img {
+        .player-img, .enemy-img {
             display: block;
             position: relative;
             aspect-ratio: 1/1;
@@ -200,9 +200,10 @@
         <br>
         <br>
         
-        <div class="player">
-            <img src="images/aifolou.jpg" class="player-img" alt="">
-            <span class="d-block text-center" style="font-size: 1.15rem"><b>HP: 50</b></span>
+        <div class="enemy">
+            <img src="images/evil_aifolou.jpg" class="enemy-img" alt="">
+            <span class="d-block text-center text-danger" style="font-size: 1.15rem; line-height: 1.4rem; font-weight: bold">evil aifolou</span>
+            <span class="d-block text-center" style="font-size: 1.15rem; line-height: 1.4rem; font-weight: bold">HP: <span class="enemy-health">50</span></span>
         </div>
     </div>
 
@@ -227,7 +228,7 @@
     </div>
 
 
-    <div id="playersWrapper" style="display: none">
+    <div id="entitiesWrapper" style="display: none">
     </div>
 
     <div id="chat" class="p-2" style="display: none">
