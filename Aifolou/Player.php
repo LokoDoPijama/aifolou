@@ -9,7 +9,8 @@ class Player {
         public ?string $name = null,
         public array $position = [0, 0], // [x, y]
         public ?string $playerImage = null,
-    ) {
+        public int $health = 10,
+        ) {
         if ($name == null) $this->name = 'P' . $id;
     }
 

@@ -5,7 +5,7 @@ $('#textInputName').focus();
 
 let gameStart = false;
 
-let player;
+let localPlayer;
 let playerElement;
 
 let players = [];
@@ -53,13 +53,13 @@ function verifyValidMovement(direction) {
 
     let fieldValid = false;
 
-    if (direction == 'up' && player.position[1] > 0) {
+    if (direction == 'up' && localPlayer.position[1] > 0) {
         fieldValid = true;
-    } else if (direction == 'down' && player.position[1] < field.height) {
+    } else if (direction == 'down' && localPlayer.position[1] < field.height) {
         fieldValid = true;
-    } else if (direction == 'left' && player.position[0] > 0) {
+    } else if (direction == 'left' && localPlayer.position[0] > 0) {
         fieldValid = true;
-    } else if (direction == 'right' && player.position[0] < field.width) {
+    } else if (direction == 'right' && localPlayer.position[0] < field.width) {
         fieldValid = true;
     }
 
@@ -75,10 +75,10 @@ function verifyValidMovement(direction) {
         direction == 'up' ? -1 : (direction == 'down' ? 1 : 0),
     ];
 
-    newPosition = [player.position[0] + directionArray[0], player.position[1] + directionArray[1]];
+    newPosition = [localPlayer.position[0] + directionArray[0], localPlayer.position[1] + directionArray[1]];
 
     players.forEach(p => {
-        if (p.id == player.id) return;
+        if (p.id == localPlayer.id) return;
 
         if (p.position[0] == newPosition[0] &&
             p.position[1] == newPosition[1]) {
@@ -107,40 +107,41 @@ function triggerMovement(direction) {
     }
 
     if (valid) { // Se o movimento foi válido, é aplicado uma animação
-        playerElement.removeClass("jiggle");
-        playerElement.get(0).offsetWidth;
-        playerElement.addClass("jiggle");
+        let playerImageElement = playerElement.find('.player-img')
+        playerImageElement.removeClass("jiggle");
+        playerImageElement.get(0).offsetWidth;
+        playerImageElement.addClass("jiggle");
     }
 }
 
 function move(direction) { // Apenas para mover você mesmo
     if (verifyValidMovement(direction)) {
-        if (direction == 'up' && player.position[1] > 0) {
-            player.position[1] -= 1;
-            playerElement.css("top", () => {return player.position[1] * 128});
+        if (direction == 'up' && localPlayer.position[1] > 0) {
+            localPlayer.position[1] -= 1;
+            playerElement.css("top", () => {return localPlayer.position[1] * 128});
 
             if (parseInt(playerElement.css("top")) - document.documentElement.scrollTop < window.innerHeight / 2) {
                 scrollBy(0, -128);
             }
-        } else if (direction == 'down' && player.position[1] < field.height) {
-            player.position[1] += 1;
-            playerElement.css("top", () => {return player.position[1] * 128});
+        } else if (direction == 'down' && localPlayer.position[1] < field.height) {
+            localPlayer.position[1] += 1;
+            playerElement.css("top", () => {return localPlayer.position[1] * 128});
 
             if (parseInt(playerElement.css("top")) - document.documentElement.scrollTop > window.innerHeight / 2) {
                 scrollBy(0, 128);
             }
-        } else if (direction == 'left' && player.position[0] > 0) {
-            player.position[0] -= 1;
-            playerElement.css("left", () => {return player.position[0] * 128});
+        } else if (direction == 'left' && localPlayer.position[0] > 0) {
+            localPlayer.position[0] -= 1;
+            playerElement.css("left", () => {return localPlayer.position[0] * 128});
 
             if (parseInt(playerElement.css("left")) - document.documentElement.scrollLeft < window.innerWidth / 2) {
                 scrollBy(-128, 0);
             }
-        } else if (direction == 'right' && player.position[0] < field.width) {
-            player.position[0] += 1;
-            playerElement.css("left", () => {return player.position[0] * 128});
+        } else if (direction == 'right' && localPlayer.position[0] < field.width) {
+            localPlayer.position[0] += 1;
+            playerElement.css("left", () => {return localPlayer.position[0] * 128});
 
-            if (player.position[0] * 128 - document.documentElement.scrollLeft > window.innerWidth / 2) {
+            if (localPlayer.position[0] * 128 - document.documentElement.scrollLeft > window.innerWidth / 2) {
                 scrollBy(128, 0);
             }
         }
@@ -153,7 +154,7 @@ function move(direction) { // Apenas para mover você mesmo
 
 function absoluteMove(playerToMove, direction) { // O absoluteMove força o movimento do player sem verificar se é válido.
     let element = $('#player' + playerToMove.id);
-    let ownPlayer = playerToMove.id == player.id; // Se o player a se mover for o próprio player, mover a câmera também (se precisar)
+    let ownPlayer = playerToMove.id == localPlayer.id; // Se o player a se mover for o próprio player, mover a câmera também (se precisar)
 
     switch (direction) {
         case 'up':
@@ -262,7 +263,7 @@ function setPlayerName(playerToRename, name) { // Trata o nome, tenta mudar e re
 
 function updatePlayerImage(player, imagePath) {
     player.playerImage = imagePath;
-    let playerImageElement = $(`#player${player.id}`).attr('src', imagePath);
+    let playerImageElement = $(`#player${player.id} .player-img`).attr('src', imagePath);
 }
 
 function previewPlayerImage() {
@@ -285,9 +286,9 @@ function sendPlayerImage() {
             dataType: 'json',
             async: false,
             success: (data) => {
-                updatePlayerImage(player, data.filename);
+                updatePlayerImage(localPlayer, data.filename);
 
-                let obj = JSON.stringify({"type": "player", "action": "updateImage", "playerId": player.id, "playerImage": player.playerImage});
+                let obj = JSON.stringify({"type": "player", "action": "updateImage", "playerId": localPlayer.id, "playerImage": localPlayer.playerImage});
                 ws.send(obj);
 
                 $('#imageErrorMsg').hide();
@@ -326,11 +327,35 @@ function startGame() {
     }
 }
 
+function createPlayerElement(player) {
+
+    let playerElement = document.createElement('div');
+    let imgElement = document.createElement('img');
+    let spanElement = document.createElement('span');
+
+    playerElement.id = `player${player.id}`;
+    playerElement.setAttribute('class', 'player');
+    playerElement.setAttribute('style', `top: ${player.position[1] * 128}px; left: ${player.position[0] * 128}px`);
+
+    imgElement.setAttribute('class', 'player-img');
+    imgElement.setAttribute('src', player.playerImage ?? 'images/aifolou.jpg');
+
+    playerElement.append(imgElement);
+
+    spanElement.setAttribute('class', 'd-block text-center position-relative');
+    spanElement.setAttribute('style', 'font-size: 1.15rem; font-weight: bold');
+    spanElement.innerHTML = 'HP: ' + `<span class="player-health">${player.health}</span>`;
+    
+    playerElement.append(spanElement);
+
+    return playerElement;
+}
+
 $('#btnName, #btnNameMobile').on('click', function() {
     let name = isMobile() ? $('#textInputNameMobile').val() : $('#textInputName').val();
 
-    if (setPlayerName(player, name)) {
-        let obj = JSON.stringify({"type": "player", "action": "rename", "name": name, "playerImage": player.playerImage});
+    if (setPlayerName(localPlayer, name)) {
+        let obj = JSON.stringify({"type": "player", "action": "rename", "name": name, "playerImage": localPlayer.playerImage});
         ws.send(obj);
 
         startGame();
@@ -343,7 +368,7 @@ $(document).on('keydown', e => {
         if (e.key == 'Enter') {
             let name = $('#textInputName').val();
 
-            if (setPlayerName(player, name)) {
+            if (setPlayerName(localPlayer, name)) {
                 let obj = JSON.stringify({"type": "player", "action": "rename", "name": name});
                 ws.send(obj);
 
@@ -359,7 +384,7 @@ $(document).on('keydown', e => {
 
     if (textInput.is(':focus')) {
         if (e.key == 'Enter' && chatMessage != '') {
-            chatMessagesDiv.append(`<p><b>${player.name} (Você):</b> ${chatMessage}</p>`);
+            chatMessagesDiv.append(`<p><b>${localPlayer.name} (Você):</b> ${chatMessage}</p>`);
 
             // Manda mensagem pro servidor
             let obj = JSON.stringify({"type": "player", "action": "chat", "message": chatMessage});
@@ -394,15 +419,15 @@ window.onbeforeunload = function () {
 
 // Websocket
 
-const ws = new WebSocket('wss://aifolou.onrender.com/'); // For production
+// const ws = new WebSocket('wss://aifolou.onrender.com/'); // For production
 // const ws = new WebSocket('ws://localhost:8080'); // For regular local network run
-// const ws = new WebSocket('ws://192.168.5.132:8080'); // For no Docker local network run
+const ws = new WebSocket('ws://192.168.5.131:8080'); // For no Docker local network run
 
 ws.onopen = function(e) {
     console.log("Connection established!");
 };
 
-ws.addEventListener('message', e => console.log(e.data));
+// ws.addEventListener('message', e => console.log(e.data)); DEBUG
 
 ws.addEventListener('message', e => {
     let msg = JSON.parse(e.data);
@@ -414,7 +439,7 @@ ws.addEventListener('message', e => {
                 if (p.id == msg.playerId) playerToMove = p;
             });
 
-            if (msg.playerId == player.id) {
+            if (msg.playerId == localPlayer.id) {
                 // Servidor mandou seu movimento validado
 
 
@@ -436,9 +461,10 @@ ws.addEventListener('message', e => {
                 let element = $('#player' + playerToMove.id);
 
                 if (gameStart) {
-                    element.removeClass("jiggle");
-                    element.get(0).offsetWidth;
-                    element.addClass("jiggle");
+                    let playerImageElement = element.find('.player-img')
+                    playerImageElement.removeClass("jiggle");
+                    playerImageElement.get(0).offsetWidth;
+                    playerImageElement.addClass("jiggle");
                 }
             }
 
@@ -461,17 +487,18 @@ ws.addEventListener('message', e => {
             let newPlayer = {
                 "id": msg.playerId,
                 "name": "P" + msg.playerId,
-                "position": [0, 0]
+                "position": [0, 0],
+                "health": 10
             };
 
             players.push(newPlayer);
-            $('#playersWrapper').append(`<img id="player${newPlayer.id}" class="player" style="top: ${newPlayer.position[1] * 128}px; left: ${newPlayer.position[0] * 128}px" src="${newPlayer.playerImage ?? 'images/aifolou.jpg'}" alt="i">`);
+            $('#playersWrapper').append(createPlayerElement(newPlayer));
 
             // Se for o primeiro player (você mesmo)
             if (players.length == 1) { 
                 console.log('setando player e playerElement')
-                player = newPlayer;
-                playerElement = $('#player' + player.id);
+                localPlayer = newPlayer;
+                playerElement = $('#player' + localPlayer.id);
             }
         } else if (msg.action == 'disconnect') { // PLAYER DISCONECTOU
             // Tirando da lista de players
@@ -487,11 +514,30 @@ ws.addEventListener('message', e => {
             // Tirando elemento
             $('#player' + msg.playerId).remove();
 
+        } else if (msg.action == 'health_change') {
+            let playerId = msg.playerId;
+            let value = msg.value;
+            let subjectPlayer = players[getPlayerIndexById(playerId)]
+
+            subjectPlayer.health += value;
+
+            let playerElement = $('#player' + playerId);
+            playerHealthElement = playerElement.find('.player-health');
+
+            playerHealthElement.text(subjectPlayer.health);
+
+            console.log('subjectPlayer:')
+            console.log(subjectPlayer)
+
+        } else if (msg.action == 'retrieve_data') {
+            console.log(msg.data)   
+
         }
     } else if (msg.type == 'populate') {
         for (let key in msg.players) {
-            players.push(msg.players[key]);
-            $('#playersWrapper').append(`<img id="player${key}" class="player" style="top: ${msg.players[key].position[1] * 128}px; left: ${msg.players[key].position[0] * 128}px" src="${msg.players[key].playerImage ?? 'images/aifolou.jpg'}" alt="i">`);
+            let playerToAdd = msg.players[key];
+            players.push(playerToAdd);
+            $('#playersWrapper').append(createPlayerElement(playerToAdd));
         }
     }
 });
@@ -555,3 +601,27 @@ $('#downBtn').on('click', function() {
     let direction = 'down';
     triggerMovement(direction);
 });
+
+
+
+// TESTES (REMOVER)
+
+$('#btnTest1').on('click', function () {
+
+    let obj = JSON.stringify({
+        "type": "player",
+        "action": "health_change",
+        "value": -3
+    });
+    ws.send(obj);
+});
+
+$('#btnTest2').on('click', function () {
+    console.log('consulting the oh almighty back-end...')
+    let obj = JSON.stringify({
+        "type": "player",
+        "action": "retrieve_data"
+    });
+    ws.send(obj);
+});
+

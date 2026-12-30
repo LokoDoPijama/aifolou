@@ -61,9 +61,17 @@
         }
 
         .player {
-            aspect-ratio: 1/1;
-            height: 128px;
             position: absolute;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .player-img {
+            display: block;
+            position: relative;
+            aspect-ratio: 1/1;
+            width: 128px;
+            height: 128px;
             object-fit: cover;
         }
 
@@ -174,8 +182,29 @@
         }
 
     </style>
+
+    <!-- Estilização para testes (REMOVER) -->
+    <style>
+        #debugWrapper {
+            position: fixed;
+            top: 24px;
+            left: 24px;
+        }
+    </style>
 </head>
 <body>
+    <div id="debugWrapper">
+        <button id="btnTest1" class="btn btn-success position-relative">Teste 1</button>
+        <button id="btnTest2" class="btn btn-success position-relative">Retrieve Player Data</button>
+        <br>
+        <br>
+        <br>
+        
+        <div class="player">
+            <img src="images/aifolou.jpg" class="player-img" alt="">
+            <span class="d-block text-center" style="font-size: 1.15rem"><b>HP: 50</b></span>
+        </div>
+    </div>
 
     <div id="nameWrapper">
         <input id="textInputName" type="text" placeholder="Seu nome">

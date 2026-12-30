@@ -25,7 +25,7 @@ use Aifolou\WebSocketHandler;
     );
 
     $server->loop->addPeriodicTimer(2, function () use ($handler) {
-        $handler->gameHandler->mapTest();
+        $handler->gameHandler->periodicTest();
     });
 
     $server->run();

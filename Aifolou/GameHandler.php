@@ -57,9 +57,24 @@ class GameHandler {
                     $this->players[$playerId]->playerImage = $message['playerImage'];
                     $response['playerImage'] = $message['playerImage'];
                     $response['sendTo'] = SendTo::EveryoneElse;
+                    
+                } elseif ($message['action'] == 'health_change') {
+                    $value = $message['value']; // Pode ser positivo/negativo
+                    $this->players[$playerId]->health += $value;
+
+                    $response['value'] = $value;
+                    $response['sendTo'] = SendTo::Everyone;
+
+                } elseif ($message['action'] == 'retrieve_data') {
+                    $response['data'] = $this->players[$playerId];
+                    $response['sendTo'] = SendTo::Me;
+
                 }
-                break;
+            break;
             
+            case 'teste':
+                $this->test($playerId);
+
             default:
                 break;
         }
@@ -67,15 +82,15 @@ class GameHandler {
         return $response;
     }
 
-    public function mapTest() {
+    public function test($playerId) : void {
         // TODO: pensar como vai ser implementado inimigo e quando que suas ações são verificadas
         // TODO: usar isso para implementar e testar dano (vindo do mapa/inimigo) nos jogadores
 
-        return;
+        echo "TESTE 1\n";
         if (count($this->players) == 0) return;
-
-        $player = reset($this->players);
-
+        echo "TESTE 2\n";
+        // $player = reset($this->players); // gets first player
+        $player = $this->players[$playerId];
 
         $message = [
             'type' => 'player',
@@ -87,6 +102,10 @@ class GameHandler {
         ];
 
         $this->webSocketHandler->sendMessage($message);
+    }
+
+    public function periodicTest() : void {
+
     }
 
     private function movePlayer($playerId, $direction) : bool {
