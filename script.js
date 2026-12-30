@@ -328,24 +328,13 @@ function startGame() {
 }
 
 function createPlayerElement(player) {
+    let playerElement = $(`<div id="player${player.id}" class="player" style="top: ${player.position[1] * 128}px; left: ${player.position[0] * 128}px"></div>`);
+    let imgElement = $(`<img class="player-img" src="${player.playerImage ?? 'images/aifolou.jpg'}">`);
+    let spanElement = $(`<span class="d-block text-center position-relative" style="font-size: 1.15rem; font-weight: bold"></span>`);
 
-    let playerElement = document.createElement('div');
-    let imgElement = document.createElement('img');
-    let spanElement = document.createElement('span');
-
-    playerElement.id = `player${player.id}`;
-    playerElement.setAttribute('class', 'player');
-    playerElement.setAttribute('style', `top: ${player.position[1] * 128}px; left: ${player.position[0] * 128}px`);
-
-    imgElement.setAttribute('class', 'player-img');
-    imgElement.setAttribute('src', player.playerImage ?? 'images/aifolou.jpg');
-
-    playerElement.append(imgElement);
-
-    spanElement.setAttribute('class', 'd-block text-center position-relative');
-    spanElement.setAttribute('style', 'font-size: 1.15rem; font-weight: bold');
-    spanElement.innerHTML = 'HP: ' + `<span class="player-health">${player.health}</span>`;
+    spanElement.html(`HP: <span class="player-health">${player.health}</span>`);
     
+    playerElement.append(imgElement);
     playerElement.append(spanElement);
 
     return playerElement;
