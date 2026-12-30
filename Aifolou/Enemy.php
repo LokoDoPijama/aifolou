@@ -33,7 +33,21 @@ class Enemy {
         }
     }
 
-    public function getEnemyObject() {
+    // Deducts health and returns affected players report
+    public function attack() : array {
+        $nearbyPlayers = $this->getNearbyPlayers();
+        $playerDmgReport = [];
+
+        foreach ($nearbyPlayers as $player) {
+            $dmgValue = 3;
+            $player->health -= $dmgValue;
+            $playerDmgReport[$player->id] = $dmgValue;
+        }
+
+        return $playerDmgReport;
+    }
+
+    public function getEnemyObject() : object {
 
         $object = [];
 
@@ -44,5 +58,19 @@ class Enemy {
         }
 
         return (object) $object;
+    }
+
+    private function getNearbyPlayers() : array {
+        $players = [];
+
+        foreach ($this->gameHandler->players as $player) {
+            if (abs($this->position[0] - $player->position[0]) < 2 &&
+                abs($this->position[1] - $player->position[1]) < 2) {
+                $players[] = $player;
+
+            }
+        }
+
+        return $players;
     }
 }

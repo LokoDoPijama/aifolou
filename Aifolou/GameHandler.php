@@ -108,6 +108,22 @@ class GameHandler {
     }
 
     public function periodicTest() : void {
+        foreach ($this->enemies as $enemy) {
+            $damageReport = $enemy->attack();
+        
+            foreach ($damageReport as $playerId => $damage) {
+                // Broadcast to all players what happened
+                $broadcast = [
+                    'type' => 'player',
+                    'action' => 'health_change',
+                    'playerId' => $playerId,
+                    'value' => -$damage,
+                ];
+
+                $this->webSocketHandler->sendMessage($broadcast);
+
+            }
+        }
 
     }
 
